@@ -103,12 +103,12 @@ assert.deepEqual(JSON.parse(Buffer.from(installUrl.searchParams.get('config'), '
 const setupPrompt = await readFile(resolve(root, 'src/app/SetupPrompt.tsx'), 'utf8')
 assert.ok(setupPrompt.includes('cursorInstallUrl'), 'site Add to Cursor button must use the shared deeplink')
 assert.ok(setupPrompt.includes('cursorDirectoryUrl'), 'site Cursor setup must link to the shared directory listing')
-for (const doc of ['README.md', 'packages/cursor-plugin/README.md', 'docs/user-guide.md', 'docs/plugin-submissions.md']) {
+for (const doc of ['README.md', 'packages/cursor-plugin/README.md', 'docs/connect.md', 'docs/plugin-submissions.md']) {
   const text = await readFile(resolve(root, doc), 'utf8')
   if (doc !== 'docs/plugin-submissions.md') {
     assert.ok(
-      text.includes(cursorInstallMarkdown),
-      `${doc} must include the shared Add to Cursor markdown link so docs do not drift from the site`
+      text.includes(doc === 'docs/connect.md' ? `href="${cursorInstallUrl}"` : cursorInstallMarkdown),
+      `${doc} must include the shared Add to Cursor link so docs do not drift from the site`
     )
   }
   assert.ok(
