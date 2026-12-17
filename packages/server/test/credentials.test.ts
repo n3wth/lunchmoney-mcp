@@ -135,6 +135,22 @@ test('fetch impl is invoked without a receiver (workerd illegal-invocation guard
   assert.equal(receiver, undefined)
 })
 
+test('connection discovery cannot match another user after an in-memory server restart', async () => {
+  const original = await new InMemoryIdentityStore().getOrCreateUser(ISSUER, 'first')
+  const { nango } = provider(() => Response.json({
+    connections: [{
+      connection_id: CONNECTION_ID,
+      provider_config_key: 'lunch-money',
+      tags: { end_user_id: original.userId }
+    }]
+  }))
+  const restarted = new InMemoryIdentityStore()
+  const other = await restarted.getOrCreateUser(ISSUER, 'second')
+  assert.equal(await nango.findConnectionId(original.userId), CONNECTION_ID)
+  assert.equal(await nango.findConnectionId(other.userId), undefined)
+  assert.equal((await restarted.getOrCreateUser(ISSUER, 'second')).userId, other.userId)
+})
+
 test('createSession restricts to lunch-money and tags the end user', async () => {
   const { nango, seen } = provider(() => new Response(JSON.stringify({
     data: { token: 'sess-tok', connect_link: 'https://connect.nango.dev/s/x', expires_at: '2026-09-14T12:00:00Z' }

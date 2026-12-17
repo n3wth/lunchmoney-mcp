@@ -52,14 +52,14 @@ export class InMemoryIdentityStore implements IdentityStore {
   private readonly usersByKey = new Map<string, User>()
   private readonly usersById = new Map<string, User>()
   private readonly connections = new Map<string, StoredConnection>()
-  private nextUser = 1
 
   async getOrCreateUser(issuer: string, subject: string): Promise<User> {
     const key = userKey(issuer, subject)
     const existing = this.usersByKey.get(key)
     if (existing !== undefined) return existing
     const user: User = {
-      userId: `usr_${this.nextUser++}`,
+      // Nango retains end_user_id tags beyond the lifetime of this store.
+      userId: `usr_${crypto.randomUUID()}`,
       issuer,
       subject,
       createdAt: now()
